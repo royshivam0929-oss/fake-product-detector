@@ -1,0 +1,28 @@
+{
+  "feature_names": [
+    "brand",
+    "category",
+    "price",
+    "rating",
+    "review_count",
+    "seller_rating",
+    "source",
+    "review_length",
+    "word_count",
+    "unique_words_ratio",
+    "sentiment_positive",
+    "sentiment_negative",
+    "sentiment_neutral",
+    "sentiment_compound",
+    "price_quartile",
+    "unusual_price",
+    "price_rating_ratio",
+    "low_price_high_rating",
+    "perfect_rating",
+    "very_low_rating",
+    "few_reviews_high_rating",
+    "review_count_log",
+    "low_seller_rating"
+  ],
+  "num_features": 23
+}

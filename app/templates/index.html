@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Product Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Fake Product Detection System</h1>
+            <p class="subtitle">Detect counterfeit products using advanced machine learning</p>
+        </header>
+
+        {% if not models_available %}
+        <div class="alert alert-warning">
+            <strong>⚠️ Warning:</strong> No trained models available. Please train the models first.
+        </div>
+        {% endif %}
+
+        <main>
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('single')">Single Prediction</button>
+                <button class="tab-button" onclick="switchTab('batch')">Batch Prediction</button>
+                <button class="tab-button" onclick="switchTab('info')">Model Info</button>
+            </div>
+
+            <!-- Single Prediction Tab -->
+            <div id="single" class="tab-content active">
+                <div class="form-section">
+                    <h2>Single Product Analysis</h2>
+                    <form id="singleForm">
+                        <div class="form-group">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName" name="product_name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="brand">Brand *</label>
+                            <input type="text" id="brand" name="brand" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="price">Price ($) *</label>
+                                <input type="number" id="price" name="price" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="rating">Rating (1-5) *</label>
+                                <input type="number" id="rating" name="rating" min="1" max="5" step="0.1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reviewCount">Review Count *</label>
+                                <input type="number" id="reviewCount" name="review_count" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sellerRating">Seller Rating (1-5) *</label>
+                                <input type="number" id="sellerRating" name="seller_rating" min="1" max="5" step="0.1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="source">Source/Marketplace *</label>
+                            <select id="source" name="source" required>
+                                <option value="">Select Source</option>
+                                <option value="Amazon">Amazon</option>
+                                <option value="eBay">eBay</option>
+                                <option value="Official">Official Store</option>
+                                <option value="Marketplace">Marketplace</option>
+                                <option value="Unknown">Unknown</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category">
+                                <option value="Electronics">Electronics</option>
+                                <option value="Fashion">Fashion</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Home">Home</option>
+                                <option value="Sports">Sports</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reviewsText">Customer Reviews</label>
+                            <textarea id="reviewsText" name="reviews_text" rows="3" placeholder="Enter customer review text..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Product Description</label>
+                            <textarea id="description" name="product_description" rows="3" placeholder="Enter product description..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="model">ML Model *</label>
+                            <select id="model" name="model" required {% if not models_available %}disabled{% endif %}>
+                                <option value="xgboost">XGBoost</option>
+                                <option value="random_forest">Random Forest</option>
+                                <option value="logistic_regression">Logistic Regression</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary" {% if not models_available %}disabled{% endif %}>
+                            Analyze Product
+                        </button>
+                    </form>
+                </div>
+
+                <div id="singleResult" class="result-section" style="display: none;">
+                    <h2>Analysis Result</h2>
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+
+            <!-- Batch Prediction Tab -->
+            <div id="batch" class="tab-content">
+                <div class="form-section">
+                    <h2>Batch Prediction (CSV Upload)</h2>
+                    <form id="batchForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="csvFile">CSV File *</label>
+                            <input type="file" id="csvFile" name="file" accept=".csv" required>
+                            <small>Format: product_name, brand, price, rating, review_count, reviews_text, product_description, seller_rating, source</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="batchModel">ML Model *</label>
+                            <select id="batchModel" name="model" required {% if not models_available %}disabled{% endif %}>
+                                <option value="xgboost">XGBoost</option>
+                                <option value="random_forest">Random Forest</option>
+                                <option value="logistic_regression">Logistic Regression</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary" {% if not models_available %}disabled{% endif %}>
+                            Upload & Predict
+                        </button>
+                    </form>
+                </div>
+
+                <div id="batchResult" class="result-section" style="display: none;">
+                    <h2>Batch Prediction Results</h2>
+                    <div id="batchResultContent"></div>
+                </div>
+            </div>
+
+            <!-- Model Info Tab -->
+            <div id="info" class="tab-content">
+                <div class="info-section">
+                    <h2>System Information</h2>
+                    <div id="systemInfo"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 Fake Product Detection System | Powered by Machine Learning</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
